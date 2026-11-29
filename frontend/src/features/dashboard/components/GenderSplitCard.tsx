@@ -1,14 +1,14 @@
 import { Mars, Venus, type LucideIcon } from 'lucide-react';
-import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import { QueryState } from '../../../components/ui/QueryState';
 import { Skeleton } from '../../../components/ui/Skeleton';
 import { ViewAllButton, WidgetCard } from '../../../components/ui/WidgetCard';
 import { formatNumber } from '../../../lib/format';
 import { useGenderSplit } from '../hooks';
 import type { DateRange } from '../types';
+import { DottedGauge } from './DottedGauge';
 
-const MALE_COLOR = '#1d4ed8';
-const FEMALE_COLOR = '#9333ea';
+const MALE_COLOR = '#1f6db2'; // Base-Primary
+const FEMALE_COLOR = '#6b21a8';
 
 function GenderRow({
   icon: Icon,
@@ -26,21 +26,21 @@ function GenderRow({
   return (
     <li className="flex items-center gap-3">
       <span
-        className="flex size-8 items-center justify-center rounded-full text-white"
+        className="flex size-10 items-center justify-center rounded-full text-white"
         style={{ backgroundColor: color }}
       >
-        <Icon className="size-4" aria-hidden />
+        <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex-1">
-        <p className="text-sm font-medium text-ink">{label}</p>
+        <p className="text-sm font-semibold text-ink">{label}</p>
         <p className="text-xs text-muted">{formatNumber(count)} patients</p>
       </div>
-      <p className="text-sm font-semibold text-ink">{percent}%</p>
+      <p className="text-base font-bold text-ink">{percent}%</p>
     </li>
   );
 }
 
-/** "Patient Visits" in the design: male / female share as a gauge-style donut. */
+/** "Patient Visits" in the design: male / female share as dotted gauge rings. */
 export function GenderSplitCard({ range }: { range: DateRange }) {
   const query = useGenderSplit(range);
 
@@ -54,36 +54,29 @@ export function GenderSplitCard({ range }: { range: DateRange }) {
       >
         {(split) => (
           <>
-            <div className="relative h-40">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={[
-                      { name: 'Male', value: split.male.count },
-                      { name: 'Female', value: split.female.count },
-                    ]}
-                    dataKey="value"
-                    innerRadius="72%"
-                    outerRadius="95%"
-                    startAngle={225}
-                    endAngle={-45}
-                    paddingAngle={2}
-                    stroke="none"
-                    isAnimationActive={false}
-                  >
-                    <Cell fill={MALE_COLOR} />
-                    <Cell fill={FEMALE_COLOR} />
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <p className="text-xs text-muted">All Patients</p>
-                <p className="text-xl font-bold text-ink">
-                  {formatNumber(split.totalPatients)}
-                </p>
-              </div>
-            </div>
-            <ul className="mt-4 space-y-3">
+            <DottedGauge
+              rings={[
+                {
+                  label: 'Male',
+                  percent: split.male.percent,
+                  color: MALE_COLOR,
+                },
+                {
+                  label: 'Female',
+                  percent: split.female.percent,
+                  color: FEMALE_COLOR,
+                },
+              ]}
+            >
+              <p className="text-sm text-muted">All Patients</p>
+              <p
+                className="text-2xl font-bold text-ink"
+                title={`${formatNumber(split.totalPatients)} of ${formatNumber(split.registeredPatients)} registered patients seen in this period`}
+              >
+                {split.visitRatePercent}%
+              </p>
+            </DottedGauge>
+            <ul className="mt-4 space-y-4">
               <GenderRow
                 icon={Mars}
                 label="Male"

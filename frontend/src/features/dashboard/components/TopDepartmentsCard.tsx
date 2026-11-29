@@ -67,9 +67,10 @@ export function TopDepartmentsCard({
                         data={slices}
                         dataKey="appointments"
                         nameKey="name"
-                        innerRadius="68%"
-                        outerRadius="100%"
-                        paddingAngle={2}
+                        innerRadius="64%"
+                        outerRadius="98%"
+                        paddingAngle={4}
+                        cornerRadius={6}
                         stroke="none"
                         isAnimationActive={false}
                       >

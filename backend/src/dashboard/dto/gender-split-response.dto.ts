@@ -22,6 +22,19 @@ export class GenderSplitResponseDto {
   })
   totalPatients!: number;
 
+  @ApiProperty({
+    example: 150,
+    description: 'Patients registered at the hospital by the end of the range',
+  })
+  registeredPatients!: number;
+
+  @ApiProperty({
+    example: 80,
+    description:
+      'totalPatients / registeredPatients as a % (1 decimal); 0 when no patients are registered',
+  })
+  visitRatePercent!: number;
+
   @ApiProperty({ type: GenderShareDto })
   male!: GenderShareDto;
 

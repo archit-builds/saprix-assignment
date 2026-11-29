@@ -86,7 +86,7 @@ export function LatestAppointmentsTable({ range }: { range: DateRange }) {
               >
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead>
-                    <tr className="bg-canvas text-xs text-muted">
+                    <tr className="bg-table-head text-xs text-grey-900">
                       {COLUMNS.map((column) => (
                         <th
                           key={column}

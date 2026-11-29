@@ -7,6 +7,7 @@
 
   --color-navy: #172554; /* sidebar, headings */
   --color-primary: #1d4ed8; /* primary buttons, links, active navigation */
+  --color-base-primary: #1f6db2; /* Base/Primary: search badge, chart highlights */
   --color-accent: #f97316; /* highlights, secondary emphasis */
   --color-canvas: #f1f5f9; /* application background, table headers */
   --color-surface: #ffffff; /* cards, forms, panels */
@@ -14,6 +15,9 @@
   --color-ink: #0f172a; /* main text and key values */
   --color-muted: #64748b; /* helper text, metadata */
   --color-line: #cbd5e1; /* inputs, dividers, card outlines */
+
+  --color-table-head: #eef2f7; /* table header row background */
+  --color-grey-900: #051321; /* Grey/Grey-900: table header text */
 
   --color-success: #16a34a;
   --color-warning: #d97706;

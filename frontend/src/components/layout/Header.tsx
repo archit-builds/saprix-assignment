@@ -1,4 +1,4 @@
-import { Bell, LogOut, Search, Settings } from 'lucide-react';
+import { Bell, Command, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '../../features/auth/auth-context';
 import { initials } from '../../lib/format';
 
@@ -11,15 +11,18 @@ export function Header() {
       {/* Static search, as in the design. */}
       <label className="relative hidden max-w-xs flex-1 sm:block">
         <span className="sr-only">Search</span>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
-          aria-hidden
-        />
         <input
           type="search"
           placeholder="Search Keyword"
-          className="w-full rounded-lg border border-line/80 bg-canvas py-2 pr-3 pl-9 text-sm outline-none focus:border-primary"
+          className="w-full rounded-lg border border-line/80 bg-surface py-2 pr-10 pl-3 text-sm outline-none placeholder:text-muted focus:border-base-primary"
         />
+        {/* Keyboard-shortcut badge from the design: 22×22, 4px padding, 3px radius. */}
+        <span
+          className="pointer-events-none absolute top-1/2 right-2 flex size-[22px] -translate-y-1/2 items-center justify-center rounded-[3px] bg-base-primary p-1 text-white"
+          aria-hidden
+        >
+          <Command className="size-full" strokeWidth={2.25} />
+        </span>
       </label>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-4">

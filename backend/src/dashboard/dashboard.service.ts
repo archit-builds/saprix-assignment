@@ -169,19 +169,25 @@ export class DashboardService {
   ): Promise<GenderSplitResponseDto> {
     const range = resolveDateRange(query);
 
-    const groups = await this.prisma.patient.groupBy({
-      by: ['gender'],
-      where: {
-        hospitalId,
-        appointments: {
-          some: {
-            hospitalId,
-            scheduledAt: { gte: range.start, lt: range.end },
+    const [groups, registeredPatients] = await Promise.all([
+      this.prisma.patient.groupBy({
+        by: ['gender'],
+        where: {
+          hospitalId,
+          appointments: {
+            some: {
+              hospitalId,
+              scheduledAt: { gte: range.start, lt: range.end },
+            },
           },
         },
-      },
-      _count: { _all: true },
-    });
+        _count: { _all: true },
+      }),
+      // Patients registered at the hospital by the end of the range.
+      this.prisma.patient.count({
+        where: { hospitalId, createdAt: { lt: range.end } },
+      }),
+    ]);
 
     const countOf = (gender: Gender) =>
       groups.find((g) => g.gender === gender)?._count._all ?? 0;
@@ -192,6 +198,8 @@ export class DashboardService {
     return {
       range: { from: range.from, to: range.to },
       totalPatients: total,
+      registeredPatients,
+      visitRatePercent: percentShare(total, registeredPatients),
       male: { count: male, percent: percentShare(male, total) },
       female: { count: female, percent: percentShare(female, total) },
     };

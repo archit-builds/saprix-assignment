@@ -14,7 +14,8 @@ import { formatDate, formatDayMonth, formatNumber } from '../../../lib/format';
 import { usePatientStats } from '../hooks';
 import type { DateRange } from '../types';
 
-const NEW_COLOR = '#1d4ed8';
+/** "Base-Primary" from the design. */
+const NEW_COLOR = '#1f6db2';
 const OLD_COLOR = '#bfdbfe';
 
 function Legend() {

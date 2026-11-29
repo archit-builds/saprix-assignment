@@ -40,6 +40,10 @@ export interface PatientStats {
 export interface GenderSplit {
   range: DateRange;
   totalPatients: number;
+  /** Patients registered at the hospital by the end of the range. */
+  registeredPatients: number;
+  /** totalPatients / registeredPatients, as a % (1 decimal). */
+  visitRatePercent: number;
   male: { count: number; percent: number };
   female: { count: number; percent: number };
 }

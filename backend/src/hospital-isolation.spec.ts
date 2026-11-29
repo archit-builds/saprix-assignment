@@ -131,7 +131,7 @@ describe('Hospital isolation', () => {
     let prisma: {
       $queryRaw: jest.Mock;
       $transaction: jest.Mock;
-      patient: { groupBy: jest.Mock };
+      patient: { groupBy: jest.Mock; count: jest.Mock };
       appointment: { findMany: jest.Mock; count: jest.Mock };
       doctor: { findMany: jest.Mock; count: jest.Mock };
     };
@@ -165,7 +165,10 @@ describe('Hospital isolation', () => {
         $transaction: jest.fn((operations: Promise<unknown>[]) =>
           Promise.all(operations),
         ),
-        patient: { groupBy: jest.fn().mockResolvedValue([]) },
+        patient: {
+          groupBy: jest.fn().mockResolvedValue([]),
+          count: jest.fn().mockResolvedValue(0),
+        },
         appointment: {
           findMany: jest.fn().mockResolvedValue([]),
           count: jest.fn().mockResolvedValue(0),
@@ -229,6 +232,11 @@ describe('Hospital isolation', () => {
         expect(args.where?.appointments).toMatchObject({
           some: { hospitalId: HOSPITAL_A },
         });
+
+        const [countArgs] = prisma.patient.count.mock.calls[0] as [
+          Prisma.PatientCountArgs,
+        ];
+        expect(countArgs.where?.hospitalId).toBe(HOSPITAL_A);
       });
     });
 
