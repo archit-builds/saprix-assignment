@@ -65,6 +65,10 @@ const randomSlotOn = (day: Date): Date => {
   return new Date(day.getTime() + (hour * 60 + minute) * 60 * 1000);
 };
 
+/** "First Last" without the random prefixes/suffixes faker's fullName() can add. */
+const personName = (sex?: 'male' | 'female'): string =>
+  `${faker.person.firstName(sex)} ${faker.person.lastName()}`;
+
 const addMinutes = (date: Date, minutes: number): Date =>
   new Date(date.getTime() + minutes * 60 * 1000);
 
@@ -120,7 +124,7 @@ async function seedHospital(
       id: faker.string.uuid(),
       hospitalId,
       departmentId: department.id,
-      name: `Dr. ${faker.person.fullName()}`,
+      name: `Dr. ${personName()}`,
       specialization: DEPARTMENTS[department.name][0],
       availability: faker.helpers.weightedArrayElement([
         { weight: 75, value: DoctorAvailability.AVAILABLE },
@@ -141,9 +145,7 @@ async function seedHospital(
       id: faker.string.uuid(),
       hospitalId,
       code: `PT${String(i + 1).padStart(4, '0')}`,
-      name: faker.person.fullName({
-        sex: gender === Gender.MALE ? 'male' : 'female',
-      }),
+      name: personName(gender === Gender.MALE ? 'male' : 'female'),
       gender,
       dateOfBirth: faker.date.birthdate({ min: 1, max: 85, mode: 'age' }),
       phone: faker.phone.number({ style: 'international' }),
