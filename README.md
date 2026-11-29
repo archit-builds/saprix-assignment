@@ -28,7 +28,7 @@ npm install
 
 ```bash
 cd backend
-cp .env.example .env     # then set your PostgreSQL password in DATABASE_URL
+cp .env.example .env     # then set your PostgreSQL password in DATABASE_URL and a JWT_SECRET
 npm install              # also generates the Prisma client
 npm run prisma:migrate   # creates the database and tables
 npm run db:seed          # 2 hospitals with patients, doctors, appointments, transactions

@@ -4,8 +4,10 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -31,6 +33,15 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   CORS_ORIGIN: string = 'http://localhost:5173';
+
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET!: string;
+
+  /** Any value accepted by jsonwebtoken, e.g. "1d", "12h", "3600". */
+  @IsString()
+  @Matches(/^\d+[smhd]?$/)
+  JWT_EXPIRES_IN: string = '1d';
 }
 
 /** Fails fast on startup when required environment variables are missing or invalid. */
