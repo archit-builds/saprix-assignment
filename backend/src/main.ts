@@ -1,9 +1,10 @@
-import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
+import { Logger, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { EnvironmentVariables } from './config/env.validation';
 import { setupSwagger, SWAGGER_PATH } from './config/swagger';
+import { createValidationPipe } from './config/validation-pipe';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -14,14 +15,7 @@ async function bootstrap(): Promise<void> {
   app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }) });
   app.enableShutdownHooks();
 
-  // Unknown properties (e.g. ?hospitalId=...) are rejected, not silently ignored.
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(createValidationPipe());
 
   setupSwagger(app);
 
