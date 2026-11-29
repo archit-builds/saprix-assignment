@@ -6,3 +6,175 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// Every tenant-owned table carries its own hospital_id so that each query can be
+// scoped by hospital directly, without relying on joins for isolation.
+
+enum Role {
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum DoctorAvailability {
+  AVAILABLE
+  UNAVAILABLE
+  ON_LEAVE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum ReportType {
+  LAB
+  RADIOLOGY
+  PRESCRIPTION
+  DISCHARGE_SUMMARY
+}
+
+enum TransactionStatus {
+  SUCCESS
+  PENDING
+  FAILED
+}
+
+model Hospital {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  users          User[]
+  departments    Department[]
+  doctors        Doctor[]
+  patients       Patient[]
+  appointments   Appointment[]
+  patientReports PatientReport[]
+  transactions   Transaction[]
+
+  @@map("hospitals")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  hospitalId   String   @map("hospital_id") @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  @@index([hospitalId])
+  @@map("users")
+}
+
+model Department {
+  id         String   @id @default(uuid()) @db.Uuid
+  hospitalId String   @map("hospital_id") @db.Uuid
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctors  Doctor[]
+
+  @@unique([hospitalId, name])
+  @@map("departments")
+}
+
+model Doctor {
+  id             String             @id @default(uuid()) @db.Uuid
+  hospitalId     String             @map("hospital_id") @db.Uuid
+  departmentId   String             @map("department_id") @db.Uuid
+  name           String
+  specialization String
+  availability   DoctorAvailability @default(AVAILABLE)
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  hospital     Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  department   Department    @relation(fields: [departmentId], references: [id])
+  appointments Appointment[]
+
+  @@index([hospitalId, departmentId])
+  @@map("doctors")
+}
+
+model Patient {
+  id          String   @id @default(uuid()) @db.Uuid
+  hospitalId  String   @map("hospital_id") @db.Uuid
+  name        String
+  gender      Gender
+  dateOfBirth DateTime @map("date_of_birth") @db.Date
+  phone       String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  hospital     Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  reports      PatientReport[]
+  transactions Transaction[]
+
+  @@index([hospitalId])
+  @@map("patients")
+}
+
+model Appointment {
+  id          String            @id @default(uuid()) @db.Uuid
+  hospitalId  String            @map("hospital_id") @db.Uuid
+  patientId   String            @map("patient_id") @db.Uuid
+  doctorId    String            @map("doctor_id") @db.Uuid
+  scheduledAt DateTime          @map("scheduled_at")
+  status      AppointmentStatus @default(SCHEDULED)
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  hospital     Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient      Patient         @relation(fields: [patientId], references: [id])
+  doctor       Doctor          @relation(fields: [doctorId], references: [id])
+  reports      PatientReport[]
+  transactions Transaction[]
+
+  @@index([hospitalId, scheduledAt])
+  @@index([hospitalId, patientId, scheduledAt])
+  @@index([hospitalId, status, scheduledAt])
+  @@map("appointments")
+}
+
+model PatientReport {
+  id            String     @id @default(uuid()) @db.Uuid
+  hospitalId    String     @map("hospital_id") @db.Uuid
+  patientId     String     @map("patient_id") @db.Uuid
+  appointmentId String?    @map("appointment_id") @db.Uuid
+  title         String
+  type          ReportType
+  createdAt     DateTime   @default(now()) @map("created_at")
+
+  hospital    Hospital     @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+
+  @@index([hospitalId, createdAt])
+  @@map("patient_reports")
+}
+
+model Transaction {
+  id            String            @id @default(uuid()) @db.Uuid
+  hospitalId    String            @map("hospital_id") @db.Uuid
+  patientId     String            @map("patient_id") @db.Uuid
+  appointmentId String?           @map("appointment_id") @db.Uuid
+  amount        Decimal           @db.Decimal(12, 2)
+  status        TransactionStatus
+  createdAt     DateTime          @default(now()) @map("created_at")
+
+  hospital    Hospital     @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+
+  @@index([hospitalId, createdAt])
+  @@index([appointmentId])
+  @@map("transactions")
+}

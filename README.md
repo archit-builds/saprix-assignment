@@ -28,13 +28,28 @@ npm install
 
 ```bash
 cd backend
-cp .env.example .env   # then set your PostgreSQL password in DATABASE_URL
-npm install            # also generates the Prisma client
+cp .env.example .env     # then set your PostgreSQL password in DATABASE_URL
+npm install              # also generates the Prisma client
+npm run prisma:migrate   # creates the database and tables
+npm run db:seed          # 2 hospitals with patients, doctors, appointments, transactions
 npm run start:dev
 ```
 
 - API: http://localhost:3000/api/v1
 - Swagger docs: http://localhost:3000/api/docs
+
+> The local scripts load `backend/.env` with override enabled, so a `DATABASE_URL` set
+> globally on your machine will not point this project at another database.
+
+### Seeded admin logins
+
+| Hospital                  | Email               | Password    |
+| ------------------------- | ------------------- | ----------- |
+| CityCare General Hospital | admin@citycare.test | `Admin@123` |
+| Sunrise Medical Center    | admin@sunrise.test  | `Admin@123` |
+
+The seed is deterministic and idempotent: re-running `npm run db:seed` resets all data.
+Appointments are spread over the last 60 days (UTC), ending today.
 
 _Frontend setup steps will be added as it is built._
 
