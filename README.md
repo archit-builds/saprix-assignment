@@ -60,7 +60,17 @@ Unit tests cover the % change calculation, new vs old patient classification and
 The seed is deterministic and idempotent: re-running `npm run db:seed` resets all data.
 Appointments are spread over the last 60 days (UTC), ending today.
 
-_Frontend setup steps will be added as it is built._
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env     # VITE_API_URL, defaults to http://localhost:3000/api/v1
+npm install
+npm run dev
+```
+
+- App: http://localhost:5173 (log in with a seeded admin below)
+- Scripts: `npm run lint`, `npm run format`, `npm run typecheck`, `npm run build`
 
 ## Commit convention
 

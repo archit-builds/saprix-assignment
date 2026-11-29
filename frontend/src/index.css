@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Design tokens from the "Color & Typo" page of the HMS 360 Figma file. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #172554; /* sidebar, headings */
+  --color-primary: #1d4ed8; /* primary buttons, links, active navigation */
+  --color-accent: #f97316; /* highlights, secondary emphasis */
+  --color-canvas: #f1f5f9; /* application background, table headers */
+  --color-surface: #ffffff; /* cards, forms, panels */
+
+  --color-ink: #0f172a; /* main text and key values */
+  --color-muted: #64748b; /* helper text, metadata */
+  --color-line: #cbd5e1; /* inputs, dividers, card outlines */
+
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #2563eb;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+}

@@ -9,6 +9,7 @@ coverage/
 # Environment
 .env
 .env.*
+*.local
 !.env.example
 
 # Logs
