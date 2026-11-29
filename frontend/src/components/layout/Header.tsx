@@ -1,14 +1,6 @@
 import { Bell, LogOut, Search, Settings } from 'lucide-react';
 import { useAuth } from '../../features/auth/auth-context';
-
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
+import { initials } from '../../lib/format';
 
 export function Header() {
   const { session, signOut } = useAuth();
