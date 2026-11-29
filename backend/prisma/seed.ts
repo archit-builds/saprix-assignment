@@ -8,6 +8,7 @@
 import { faker } from '@faker-js/faker';
 import {
   AppointmentStatus,
+  AppointmentType,
   DoctorAvailability,
   Gender,
   Prisma,
@@ -25,6 +26,7 @@ const PATIENTS_PER_HOSPITAL = 150;
 const DOCTORS_PER_HOSPITAL = 15;
 const APPOINTMENTS_PER_HOSPITAL = 300;
 const ADMIN_PASSWORD = 'Admin@123';
+const APPOINTMENT_DURATIONS_MINUTES = [30, 45, 60];
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const HOSPITALS = [
@@ -121,9 +123,8 @@ async function seedHospital(
       name: `Dr. ${faker.person.fullName()}`,
       specialization: DEPARTMENTS[department.name][0],
       availability: faker.helpers.weightedArrayElement([
-        { weight: 70, value: DoctorAvailability.AVAILABLE },
-        { weight: 20, value: DoctorAvailability.UNAVAILABLE },
-        { weight: 10, value: DoctorAvailability.ON_LEAVE },
+        { weight: 75, value: DoctorAvailability.AVAILABLE },
+        { weight: 25, value: DoctorAvailability.UNAVAILABLE },
       ]),
     };
   });
@@ -131,7 +132,7 @@ async function seedHospital(
   const departmentNameById = new Map(departments.map((d) => [d.id, d.name]));
 
   // Patients
-  const patients = Array.from({ length: PATIENTS_PER_HOSPITAL }, () => {
+  const patients = Array.from({ length: PATIENTS_PER_HOSPITAL }, (_, i) => {
     const gender = faker.helpers.weightedArrayElement([
       { weight: 52, value: Gender.MALE },
       { weight: 48, value: Gender.FEMALE },
@@ -139,6 +140,7 @@ async function seedHospital(
     return {
       id: faker.string.uuid(),
       hospitalId,
+      code: `PT${String(i + 1).padStart(4, '0')}`,
       name: faker.person.fullName({
         sex: gender === Gender.MALE ? 'male' : 'female',
       }),
@@ -148,25 +150,37 @@ async function seedHospital(
     };
   });
 
+  /** Future slots are scheduled, ongoing ones in progress, past ones completed or cancelled. */
+  function statusFor(scheduledAt: Date, endsAt: Date): AppointmentStatus {
+    if (scheduledAt > now) return AppointmentStatus.SCHEDULED;
+    if (endsAt > now) return AppointmentStatus.IN_PROGRESS;
+    return faker.helpers.weightedArrayElement([
+      { weight: 85, value: AppointmentStatus.COMPLETED },
+      { weight: 15, value: AppointmentStatus.CANCELLED },
+    ]);
+  }
+
   function buildAppointment(
     hId: string,
     patientId: string,
     scheduledAt: Date,
   ): Prisma.AppointmentCreateManyInput {
-    const status =
-      scheduledAt > now
-        ? AppointmentStatus.SCHEDULED
-        : faker.helpers.weightedArrayElement([
-            { weight: 85, value: AppointmentStatus.COMPLETED },
-            { weight: 15, value: AppointmentStatus.CANCELLED },
-          ]);
+    const endsAt = addMinutes(
+      scheduledAt,
+      faker.helpers.arrayElement(APPOINTMENT_DURATIONS_MINUTES),
+    );
     return {
       id: faker.string.uuid(),
       hospitalId: hId,
       patientId,
       doctorId: faker.helpers.arrayElement(doctors).id,
+      type: faker.helpers.weightedArrayElement([
+        { weight: 60, value: AppointmentType.CONSULTATION },
+        { weight: 40, value: AppointmentType.VISIT },
+      ]),
       scheduledAt,
-      status,
+      endsAt,
+      status: statusFor(scheduledAt, endsAt),
       createdAt: addMinutes(
         scheduledAt,
         -faker.number.int({ min: 60, max: 7 * 24 * 60 }),
