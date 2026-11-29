@@ -41,6 +41,15 @@ npm run start:dev
 > The local scripts load `backend/.env` with override enabled, so a `DATABASE_URL` set
 > globally on your machine will not point this project at another database.
 
+### Tests
+
+```bash
+cd backend
+npm test
+```
+
+Unit tests cover the % change calculation, new vs old patient classification and hospital isolation (JWT guard, query validation and per-service query scoping). They do not need a database.
+
 ### Seeded admin logins
 
 | Hospital                  | Email               | Password    |
