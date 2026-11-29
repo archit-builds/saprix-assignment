@@ -174,30 +174,26 @@ I also checked that the tests catch real bugs: deliberately breaking the % chang
 
 ## Decisions
 
-- **Tenant scoping from the JWT only, with a global guard.** Protection is the default, so a new endpoint can't be left open by forgetting a decorator. The `hospitalId` is on every table so scoping never depends on a join.
-- **Raw SQL for the aggregates, Prisma for everything else.** Distinct counts with `FILTER`, current vs previous period in one scan, and the "first appointment ever" lookup are clearer and faster in SQL. Plain lists use the Prisma query builder.
-- **Logic that needs to be right is in pure functions.** The % change and new/old classification are framework-free, so they can be unit-tested directly.
-- **UTC calendar days everywhere.** One rule for the API, database and UI avoids off-by-one-day bugs between time zones. Timestamps are bound as text in SQL so results do not depend on the database's time zone setting.
-- **`null` for undefined % change** instead of a made-up number, and the UI says "—".
-- **Design fidelity within scope.** The design has three widgets the brief does not ask for (Appointment Request, Patient Reports, Patient Record). They are shown as "Coming soon" cards so the layout still matches. To match the design, the schema has a patient code (`PT0001`), the appointment session type and end time, and an `IN_PROGRESS` status.
-- **Frontend data layer with TanStack Query.** The date range is part of every query key, so changing it refetches every widget. Each widget has its own loading skeleton, empty message and error with retry, so one failing widget doesn't break the page.
-- **No extra infrastructure.** Postgres is assumed to be installed locally; Docker, caching and deployment were left out to keep setup to a few commands.
+- **The hospital comes only from the login token.** Every API is protected by default, so a new endpoint can't be left open by mistake. Every table has a `hospital_id`, so each query filters by hospital directly.
+- **SQL for the totals, Prisma for the lists.** Counts and comparisons (this period vs the previous one) are simpler and faster in plain SQL. Simple lists like appointments and doctors use Prisma.
+- **Important calculations are small, separate functions.** The % change and new/old patient rules don't depend on NestJS or the database, so they are easy to test.
+- **All dates are in UTC.** The API, database and UI use the same rule, so a day never shifts by one because of time zones.
+- **No fake % change.** If the previous period was 0, the API returns `null` and the UI shows "—".
+- **Following the design.** The Figma design has three widgets the assignment doesn't ask for (Appointment Request, Patient Reports, Patient Record). They are shown as "Coming soon" cards so the layout still matches. To match the design, patients have a code (`PT0001`) and appointments have a type, an end time and an "In progress" status.
+- **Each widget loads on its own.** The date range is part of every request, so changing it refreshes all widgets. Each widget has its own loading, empty and error state, so one failing widget doesn't break the page.
+- **Simple setup.** Only Node and PostgreSQL are needed; no Docker or cache server.
 
 ## What I would improve with more time
 
-- **Summary API at scale (e.g. millions of appointments).**
-  - The queries already use `(hospital_id, scheduled_at)` indexes and a single scan per table.
-  - Next, I'd pre-aggregate daily counts per hospital (a materialized view or a rollup table updated on write). The dashboard would then read about 60 rows instead of scanning appointments.
-  - I'd also cache the summary per `(hospitalId, from, to)` in Redis with a short TTL, invalidated on new appointments.
-- **Roles and permissions.**
-  - Add a `RECEPTIONIST` role to the `Role` enum (it's already in the JWT).
-  - Add a `@Roles()` decorator and a `RolesGuard`. Allow appointments and doctors for receptionists, and restrict transaction data (the summary's transaction total, top-department revenue) to admins.
-- **Database-level isolation:** composite foreign keys or PostgreSQL row-level security, so even a buggy query can't cross hospitals.
-- **Auth hardening:** refresh tokens in an httpOnly cookie instead of localStorage, login rate limiting, and checking the user still exists on each request.
-- **Tests:** e2e tests against a throwaway database (Testcontainers), and component tests for the widgets.
-- **Ops:** Docker Compose, CI (lint, test, build on every push), structured logging and a health endpoint.
-- **UX:** keep the selected date range in the URL, and make the sidebar responsive.
-
-## Commit convention
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(dashboard): …`, `fix(db): …`) and are checked by commitlint through a husky `commit-msg` hook.
+- **Make the summary fast with millions of appointments.**
+  - The queries already use indexes on `(hospital_id, scheduled_at)`.
+  - Next, I'd store daily totals per hospital in a small table, so the dashboard reads about 60 rows instead of every appointment.
+  - I'd also cache the summary in Redis for a short time and clear it when a new appointment is added.
+- **Add a Receptionist role.**
+  - Add `RECEPTIONIST` to the `Role` enum (the role is already in the token).
+  - Add a `@Roles()` check: receptionists can see appointments and doctors, but money data (transactions, department revenue) stays admin-only.
+- **Stronger isolation in the database itself** (PostgreSQL row-level security), so even a buggy query can't read another hospital's data.
+- **Safer login:** refresh tokens in a secure cookie instead of localStorage, and a limit on login attempts.
+- **More tests:** end-to-end API tests on a test database, and tests for the UI widgets.
+- **DevOps:** Docker Compose, CI that runs lint, tests and build on every push, and a health-check endpoint.
+- **Small UX wins:** keep the date range in the URL, and make the sidebar work on mobile.
