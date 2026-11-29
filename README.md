@@ -24,7 +24,19 @@ frontend/   React dashboard
 npm install
 ```
 
-_Backend and frontend setup steps will be added as they are built._
+### Backend
+
+```bash
+cd backend
+cp .env.example .env   # then set your PostgreSQL password in DATABASE_URL
+npm install            # also generates the Prisma client
+npm run start:dev
+```
+
+- API: http://localhost:3000/api/v1
+- Swagger docs: http://localhost:3000/api/docs
+
+_Frontend setup steps will be added as it is built._
 
 ## Commit convention
 
